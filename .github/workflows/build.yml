@@ -1,0 +1,37 @@
+name: Build LyricFlowNoCard
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: Randomblock1/theos-action@v1
+
+      - name: Show env
+        run: |
+          echo "THEOS=$THEOS"
+          ls -d $THEOS/sdks/* 2>/dev/null | tail -5
+          clang --version | head -2
+
+      - name: Build package
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1 messages=yes
+
+      - name: Show package
+        run: ls -la packages/ && dpkg-deb -I packages/*.deb || true
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: LyricFlowNoCard-deb
+          path: packages/*.deb
+          if-no-files-found: error
